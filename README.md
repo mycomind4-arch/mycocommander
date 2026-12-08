@@ -66,7 +66,7 @@ The first milestone deliberately does not expose arbitrary shell execution, unre
 
 1. [x] Remove Desktop Commander dependency and launcher scripts.
 2. [x] Implement independent local filesystem MCP tools.
-3. [ ] Add unit and integration tests for path containment, symlinks, writes, moves, and search.
+3. [x] Add initial unit tests for path containment, symlinks, writes, moves, and search (execution still required on the Mac).
 4. [ ] Add explicit per-action approval for terminal execution and process management.
 5. [ ] Add authenticated remote transport for ChatGPT and MycoMind.
 6. [ ] Add GUI/computer interaction only if required, with a visible approval boundary.
