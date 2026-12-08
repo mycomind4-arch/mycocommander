@@ -64,3 +64,19 @@ test("does not follow a symlink outside the approved root", async (t) => {
   registerLocalTools(server, [root]);
   await assert.rejects(server.tools.get("read_file")({ path: path.join(root, "escape.txt") }), /outside approved directories/);
 });
+
+test("creates directories, moves paths without overwriting, and searches text", async (t) => {
+  const { root } = await fixture(t);
+  const server = fakeServer();
+  registerLocalTools(server, [root]);
+  const newDir = path.join(root, "workspace");
+  await server.tools.get("create_directory")({ path: newDir });
+  const source = path.join(newDir, "draft.txt");
+  await server.tools.get("write_file")({ path: source, content: "MycoCommander local core", overwrite: false });
+  const destination = path.join(newDir, "final.txt");
+  await server.tools.get("move_path")({ source, destination });
+  assert.equal(await readFile(destination, "utf8"), "MycoCommander local core");
+  const results = JSON.parse((await server.tools.get("search_files")({ path: root, query: "local core" })).content[0].text);
+  assert.equal(results.matches.length, 1);
+  assert.equal(results.matches[0].path, destination);
+});
