@@ -1,23 +1,23 @@
 # MycoCommander
 
-**A personal, self-hosted Mac control agent built around the Model Context Protocol (MCP).**
+**An independent, local-first MCP server for ChatGPT and MycoMind.**
 
-MycoCommander is the foundation for a Desktop Commander-style tool that will connect ChatGPT and MycoMind to an explicitly approved Mac workspace.
+MycoCommander is its own project. It does **not** use Desktop Commander, its npm package, its remote service, its account, or its transport.
 
-## Current implementation
+## Current milestone
 
-This first milestone bootstraps the project around the MIT-licensed upstream Desktop Commander MCP engine instead of reimplementing its mature local tools.
+The local stdio MCP server exposes controlled filesystem tools inside directories explicitly approved by the Mac owner:
 
-The upstream engine currently provides:
-- Terminal commands and long-running process sessions
-- File and directory operations
-- Search and surgical text editing
-- Process inspection and management
-- MCP connectivity for compatible clients
+- `list_directory` — list files and folders
+- `read_file` — read UTF-8 text files
+- `write_file` — create or update text files
+- `create_directory` — create a directory
+- `move_path` — move or rename a file/directory without overwriting
+- `search_files` — bounded text search through approved directories
 
-Upstream project: https://github.com/wonderwhy-er/DesktopCommanderMCP  
-Upstream license: MIT  
-This project is an independent integration effort and is not affiliated with the upstream author.
+All filesystem paths must be inside configured approved directories. Symlink entries are not traversed during search. Search is bounded by file count and file size.
+
+This is a local MCP stdio server. A compatible local MCP host launches it as a child process. A separate authenticated bridge is required for remote ChatGPT access; this repository does not pretend that a local stdio process is directly reachable from ChatGPT over the internet.
 
 ## Requirements
 
@@ -32,76 +32,45 @@ npm install
 npm run check
 ```
 
-## Run the local MCP server
+## Configure approved directories
+
+Set one or more absolute directories. On macOS, separate multiple paths with a colon:
 
 ```bash
-npm start
+MYCO_APPROVED_DIRS="$HOME/Projects:$HOME/MycoMind XX1" npm start
 ```
 
-This starts the upstream Desktop Commander MCP server over standard input/output (stdio). Connect a compatible local MCP client to the command `npm start` from this repository.
-
-For the upstream Claude Desktop setup helper, run:
+For a persistent local MCP host configuration, use the absolute path to this repository and set `MYCO_APPROVED_DIRS` in that host's environment. Example command:
 
 ```bash
-npm run setup:upstream
+MYCO_APPROVED_DIRS="$HOME/Projects" node /absolute/path/to/mycocommander/src/mycocommander-server.js
 ```
 
-That helper configures Claude Desktop, not ChatGPT. ChatGPT's remote MCP connection and MycoMind integration are separate milestones and are not claimed to work yet.
+The server communicates over standard input/output. Do not print logs to stdout; MCP protocol messages use that stream.
 
-## Connect your Mac to ChatGPT (remote mode)
+## Security boundary
 
-MycoCommander includes the upstream Desktop Commander Remote Device launcher. This is the fastest available route to a working ChatGPT-to-Mac connection while we build a MycoCommander-owned remote service.
+The approved-directory list is an application-level boundary, not an operating-system sandbox. It does not protect against every filesystem race or constrain unrelated processes. Keep approved roots narrow and do not include folders containing credentials, browser profiles, SSH keys, or private data unless required.
 
-After installing dependencies on the Mac, start the authenticated remote device with:
+The first milestone deliberately does not expose arbitrary shell execution, unrestricted process control, remote access, or GUI automation. Those require separate permission and approval controls and will be added only after this local filesystem core is tested.
 
-```bash
-npm run start:remote
-```
+## Architecture
 
-On first launch, the upstream service opens an OAuth device-authorization flow. Confirm the displayed code, sign in, and authorize the computer. Then open [Desktop Commander Remote MCP](https://mcp.desktopcommander.app) and follow its ChatGPT connection instructions. Keep the local remote process running while you want ChatGPT to control the Mac.
+- MycoCommander-owned MCP server and tool implementations
+- Node.js built-ins for filesystem operations
+- MCP SDK for the protocol
+- Zod for input validation
+- No Desktop Commander dependency or service
 
-This gives the remote client the upstream Desktop Commander tools, including file operations, terminal/process sessions, and editing, running locally as the macOS user. It is powerful access: protect the ChatGPT account and remote-device account, review destructive commands, and stop the local process when you do not want remote access.
+## Next milestones
 
-**Important distinction:** this remote route uses the upstream Desktop Commander remote service and account, not a MycoMind-owned bridge. The separate read-only server remains a local test mode. A native MycoCommander ↔ MycoMind connector and independently operated remote transport are still future work.
-
-## Read-only approved-folder MCP mode
-
-A separate, minimal MCP server is available for testing filesystem access without enabling the upstream terminal or write tools.
-
-Set `MYCO_APPROVED_DIRS` to one or more absolute directories, separated by the platform path delimiter, then launch:
-
-```bash
-MYCO_APPROVED_DIRS="$HOME/Projects" npm run start:safe-filesystem
-```
-
-This server exposes only:
-- `safe_list_directory`
-- `safe_read_file`
-
-It refuses to start when no approved directory is configured. It is intentionally separate from `npm start`, which still launches the upstream Desktop Commander engine. This read-only server is an initial permission boundary, not an OS sandbox; do not expose it to an untrusted network or treat it as protection against local filesystem races.
-
-## Security
-
-MycoCommander can expose powerful local capabilities. Treat terminal execution as privileged access.
-
-- Do not expose a local MCP stdio process directly to the public internet.
-- Configure the upstream `allowedDirectories` setting to the smallest set of folders needed.
-- Review commands before execution; never assume an AI-generated shell command is safe.
-- Keep credentials, SSH keys, browser profiles, and secrets outside approved workspaces.
-- Do not enable unattended destructive actions.
-- Remote access must use authenticated pairing, encrypted transport, scoped permissions, and an audit trail before it is enabled.
-
-The upstream engine's directory allowlist does not by itself sandbox terminal commands. It is not a complete security boundary.
-
-## Roadmap
-
-1. [x] Establish the independent MycoCommander repository and upstream engine dependency.
-2. [ ] Add a MycoCommander-owned configuration and permission layer.
-3. [ ] Add authenticated remote pairing for ChatGPT and MycoMind.
-4. [ ] Add explicit approval for writes, shell execution, installs, deletes, Git pushes, and deployments.
-5. [ ] Add a lightweight Mac status/control interface.
-6. [ ] Test on a dedicated project workspace before granting broader access.
+1. [x] Remove Desktop Commander dependency and launcher scripts.
+2. [x] Implement independent local filesystem MCP tools.
+3. [ ] Add unit and integration tests for path containment, symlinks, writes, moves, and search.
+4. [ ] Add explicit per-action approval for terminal execution and process management.
+5. [ ] Add authenticated remote transport for ChatGPT and MycoMind.
+6. [ ] Add GUI/computer interaction only if required, with a visible approval boundary.
 
 ## License
 
-MycoCommander integration code is being developed in this repository. The upstream Desktop Commander dependency is distributed under the MIT License; see its repository for the upstream license and notices.
+MycoCommander-owned code in this repository is maintained as an independent project.
