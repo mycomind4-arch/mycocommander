@@ -48,6 +48,22 @@ npm run setup:upstream
 
 That helper configures Claude Desktop, not ChatGPT. ChatGPT's remote MCP connection and MycoMind integration are separate milestones and are not claimed to work yet.
 
+## Read-only approved-folder MCP mode
+
+A separate, minimal MCP server is available for testing filesystem access without enabling the upstream terminal or write tools.
+
+Set `MYCO_APPROVED_DIRS` to one or more absolute directories, separated by the platform path delimiter, then launch:
+
+```bash
+MYCO_APPROVED_DIRS="$HOME/Projects" npm run start:safe-filesystem
+```
+
+This server exposes only:
+- `safe_list_directory`
+- `safe_read_file`
+
+It refuses to start when no approved directory is configured. It is intentionally separate from `npm start`, which still launches the upstream Desktop Commander engine. This read-only server is an initial permission boundary, not an OS sandbox; do not expose it to an untrusted network or treat it as protection against local filesystem races.
+
 ## Security
 
 MycoCommander can expose powerful local capabilities. Treat terminal execution as privileged access.
