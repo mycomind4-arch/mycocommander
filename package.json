@@ -12,7 +12,8 @@
     "test": "node --test",
     "start": "desktop-commander",
     "start:safe-filesystem": "node src/safe-filesystem-server.js",
-    "setup:upstream": "setup"
+    "setup:upstream": "setup",
+    "start:remote": "desktop-commander remote"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
