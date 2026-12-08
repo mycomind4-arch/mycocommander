@@ -9,6 +9,7 @@
   },
   "scripts": {
     "check": "node scripts/check-environment.mjs",
+    "test": "node --test",
     "start": "desktop-commander",
     "setup:upstream": "setup"
   },
