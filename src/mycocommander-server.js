@@ -22,7 +22,7 @@ for (const entry of configuredRoots) {
 }
 
 const server = new McpServer(
-  { name: "mycocommander", version: "0.2.0" },
+  { name: "mycocommander", version: "0.3.0" },
   { capabilities: { tools: {} } },
 );
 
