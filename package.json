@@ -1,14 +1,17 @@
 {
   "name": "mycocommander",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "An independent, local-first MCP server for controlled Mac workspace access",
+  "description": "An independent, local-first MCP server and local Mac workspace dashboard",
   "type": "module",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "check": "node scripts/check-environment.mjs",
     "test": "node --test",
-    "start": "node src/mycocommander-server.js"
+    "start": "node src/mycocommander-server.js",
+    "dashboard": "node src/dashboard-server.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
