@@ -124,7 +124,7 @@ export async function searchFiles(rootPath, query, roots) {
           const info = await stat(fullPath);
           if (info.size > MAX_SEARCH_FILE_BYTES) continue;
           const body = await (await import("node:fs/promises")).readFile(fullPath, "utf8");
-          const lines = body.split(/\\r?\\n/);
+          const lines = body.split(/\r?\n/);
           for (let index = 0; index < lines.length; index += 1) {
             if (lines[index].toLocaleLowerCase().includes(needle)) {
               matches.push({ path: fullPath, line: index + 1, text: lines[index].slice(0, 500) });
@@ -145,7 +145,7 @@ export function registerLocalTools(server, roots) {
     description: "List entries in a directory inside a MycoCommander-approved root.",
     inputSchema: { path: z.string().min(1) },
   }, async ({ path: target }) => ({
-    content: [{ type: "text", text: (await listDirectory(target, roots)).map((x) => `${x.type}\\t${x.name}`).join("\\n") }],
+    content: [{ type: "text", text: (await listDirectory(target, roots)).map((x) => `${x.type}\t${x.name}`).join("\n") }],
   }));
 
   server.registerTool("read_file", {
