@@ -43,7 +43,7 @@ async function approvedParent(target, roots) {
   return resolved;
 }
 
-async function listDirectory(target, roots) {
+export async function listDirectory(target, roots) {
   const resolved = await approvedExisting(target, roots);
   const info = await stat(resolved);
   if (!info.isDirectory()) throw new Error("Path is not a directory.");
@@ -54,7 +54,7 @@ async function listDirectory(target, roots) {
   }));
 }
 
-async function readTextFile(target, roots) {
+export async function readTextFile(target, roots) {
   const resolved = await approvedExisting(target, roots);
   const info = await stat(resolved);
   if (!info.isFile()) throw new Error("Path is not a regular file.");
@@ -62,7 +62,7 @@ async function readTextFile(target, roots) {
   return (await import("node:fs/promises")).readFile(resolved, "utf8");
 }
 
-async function writeTextFile(target, content, overwrite, roots) {
+export async function writeTextFile(target, content, overwrite, roots) {
   const resolved = await approvedParent(target, roots);
   try {
     const existing = await lstat(resolved);
@@ -82,13 +82,13 @@ async function writeTextFile(target, content, overwrite, roots) {
   return { path: resolved, bytes: Buffer.byteLength(content, "utf8") };
 }
 
-async function createDirectory(target, roots) {
+export async function createDirectory(target, roots) {
   const resolved = await approvedParent(target, roots);
   await mkdir(resolved, { mode: 0o700 });
   return resolved;
 }
 
-async function movePath(source, destination, roots) {
+export async function movePath(source, destination, roots) {
   const from = await approvedExisting(source, roots);
   const to = await approvedParent(destination, roots);
   try {
@@ -101,7 +101,7 @@ async function movePath(source, destination, roots) {
   return { from, to };
 }
 
-async function searchFiles(rootPath, query, roots) {
+export async function searchFiles(rootPath, query, roots) {
   const root = await approvedExisting(rootPath, roots);
   if (!(await stat(root)).isDirectory()) throw new Error("Search root must be a directory.");
   const needle = query.toLocaleLowerCase();
