@@ -14,7 +14,8 @@
     "start:safe-filesystem": "node src/safe-filesystem-server.js",
     "setup:upstream": "setup",
     "start:remote": "desktop-commander remote",
-    "approve:write": "node scripts/approve-write.mjs"
+    "approve:write": "node scripts/approve-write.mjs",
+    "config:ui": "node scripts/config-ui.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

@@ -80,6 +80,10 @@ This server exposes only:
 
 It refuses to start when no approved directory is configured. It is intentionally separate from `npm start`, which still launches the upstream Desktop Commander engine. This read-only server is an initial permission boundary, not an OS sandbox; do not expose it to an untrusted network or treat it as protection against local filesystem races.
 
+## Safe folder picker
+
+On macOS, run `npm run config:ui` and open the printed `127.0.0.1` link. It is protected with a one-time random URL token and binds only to your local machine. Click **Choose a folder** to use the native macOS picker; selected folders are saved in `~/.mycocommander/config.json` with owner-only permissions. This UI adds read scope only—it does not enable writes, shell access, or remote networking.
+
 ## Local write approvals
 
 The safe filesystem server stays read-only. The new permission store is a foundation for future write tools: a client can propose a text write, but it cannot apply it until you approve its request locally with `npm run approve:write -- <request-id>`. Approval records are stored in `MYCO_STATE_DIR` (default `~/.mycocommander`), mode 0700/0600, and are consumed after one use. This is a deliberate human checkpoint—not a substitute for macOS permissions or an OS sandbox.
