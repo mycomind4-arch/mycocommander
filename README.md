@@ -80,6 +80,10 @@ This server exposes only:
 
 It refuses to start when no approved directory is configured. It is intentionally separate from `npm start`, which still launches the upstream Desktop Commander engine. This read-only server is an initial permission boundary, not an OS sandbox; do not expose it to an untrusted network or treat it as protection against local filesystem races.
 
+## Local write approvals
+
+The safe filesystem server stays read-only. The new permission store is a foundation for future write tools: a client can propose a text write, but it cannot apply it until you approve its request locally with `npm run approve:write -- <request-id>`. Approval records are stored in `MYCO_STATE_DIR` (default `~/.mycocommander`), mode 0700/0600, and are consumed after one use. This is a deliberate human checkpoint—not a substitute for macOS permissions or an OS sandbox.
+
 ## Security
 
 MycoCommander can expose powerful local capabilities. Treat terminal execution as privileged access.
@@ -98,7 +102,8 @@ The upstream engine's directory allowlist does not by itself sandbox terminal co
 1. [x] Establish the independent MycoCommander repository and upstream engine dependency.
 2. [ ] Add a MycoCommander-owned configuration and permission layer.
 3. [ ] Add authenticated remote pairing for ChatGPT and MycoMind.
-4. [ ] Add explicit approval for writes, shell execution, installs, deletes, Git pushes, and deployments.
+4. [x] Add a local, single-use approval ledger for proposed file writes.
+5. [ ] Add explicit approval for shell execution, installs, deletes, Git pushes, and deployments.
 5. [ ] Add a lightweight Mac status/control interface.
 6. [ ] Test on a dedicated project workspace before granting broader access.
 
