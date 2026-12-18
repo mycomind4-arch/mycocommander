@@ -64,6 +64,24 @@ This gives the remote client the upstream Desktop Commander tools, including fil
 
 **Important distinction:** this remote route uses the upstream Desktop Commander remote service and account, not a MycoMind-owned bridge. The separate read-only server remains a local test mode. A native MycoCommander ↔ MycoMind connector and independently operated remote transport are still future work.
 
+## MycoCommander-owned companion (recommended starting point)
+
+`npm run start:companion` is the first MycoCommander-owned MCP surface. It is **local and read-only**: it exposes only explicitly registered workspaces, blocks common secret paths, limits text reads to 2 MiB, and appends hash-chained local audit records. It does not open a network listener, edit files, execute shell commands, or provide remote pairing yet.
+
+Configure workspaces with a JSON environment value. The workspace ID is what the MCP client uses; the absolute path is never returned by the list command.
+
+```bash
+export MYCO_WORKSPACES='[{"id":"books","label":"Book drafts","path":"/Users/you/Projects/Books"}]'
+npm run start:companion
+```
+
+The initial tool set is:
+- `myco_list_workspaces`
+- `myco_list_workspace_directory`
+- `myco_read_workspace_text`
+
+Audit records are written locally to `~/Library/Application Support/MycoCommander/audit/` by default. Set `MYCO_AUDIT_DIR` only to a local, owner-controlled directory. See [`docs/SELF_HOSTED_BRIDGE_DESIGN.md`](docs/SELF_HOSTED_BRIDGE_DESIGN.md) for the permission model and the planned approval-gated editing and document workflow.
+
 ## Read-only approved-folder MCP mode
 
 A separate, minimal MCP server is available for testing filesystem access without enabling the upstream terminal or write tools.

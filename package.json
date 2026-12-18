@@ -1,6 +1,6 @@
 {
   "name": "mycocommander",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A self-hosted Mac control agent and MCP bridge for ChatGPT and MycoMind",
   "type": "module",
@@ -12,6 +12,7 @@
     "test": "node --test",
     "start": "desktop-commander",
     "start:safe-filesystem": "node src/safe-filesystem-server.js",
+    "start:companion": "node src/companion-server.js",
     "setup:upstream": "setup",
     "start:remote": "desktop-commander remote"
   },
