@@ -74,6 +74,8 @@ Set `MYCO_APPROVED_DIRS` to one or more absolute directories, separated by the p
 MYCO_APPROVED_DIRS="$HOME/Projects" npm run start:safe-filesystem
 ```
 
+Folders selected in the safe folder picker are used automatically the next time this server starts. `MYCO_APPROVED_DIRS` remains available for unattended or scripted launches.
+
 This server exposes only:
 - `safe_list_directory`
 - `safe_read_file`
