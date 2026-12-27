@@ -55,18 +55,27 @@ function sendJson(response, status, value) {
 }
 
 const httpServer = createServer(async (request, response) => {
-  const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
+  let url;
+  try {
+    const hostHeader = request.headers.host;
+    if (typeof hostHeader !== "string" || !hostHeader) {
+      return sendJson(response, 400, { error: "A valid Host header is required." });
+    }
+    url = new URL(request.url ?? "/", `http://${hostHeader}`);
+  } catch {
+    return sendJson(response, 400, { error: "Malformed request URL." });
+  }
 
   if (url.pathname === "/health") {
     return sendJson(response, 200, { service: "mycocommander", mode: "read-only-http", ready: true });
   }
   if (url.pathname !== "/mcp") return sendJson(response, 404, { error: "Not found." });
-  if (!isAuthorized(request.headers.authorization)) {
-    response.setHeader("www-authenticate", 'Bearer realm="MycoCommander"');
-    return sendJson(response, 401, { error: "Unauthorized." });
-  }
   if (!allowedHosts.includes(String(request.headers.host ?? "").toLowerCase())) {
     return sendJson(response, 421, { error: "Unrecognized Host header." });
+  }
+  if (!isAuthorized(request.headers.authorization, TOKEN)) {
+    response.setHeader("www-authenticate", 'Bearer realm="MycoCommander"');
+    return sendJson(response, 401, { error: "Unauthorized." });
   }
   if (!["POST", "GET"].includes(request.method ?? "")) {
     response.setHeader("allow", "GET, POST");
