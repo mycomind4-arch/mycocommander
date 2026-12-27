@@ -6,7 +6,7 @@ MycoCommander is the foundation for a Desktop Commander-style tool that will con
 
 ## Current implementation
 
-This first milestone bootstraps the project around the MIT-licensed upstream Desktop Commander MCP engine instead of reimplementing its mature local tools.
+The primary implementation is the MycoCommander-owned, permission-scoped companion. The upstream Desktop Commander package remains an optional legacy integration and is not used by the native companion or HTTP bridge.
 
 The upstream engine currently provides:
 - Terminal commands and long-running process sessions
@@ -61,7 +61,7 @@ To make this reachable remotely, use an outbound-only Cloudflare Tunnel (or anot
 
 ## MycoCommander-owned companion (recommended starting point)
 
-`npm run start:companion` is the first MycoCommander-owned MCP surface. It is **local and read-only**: it exposes only explicitly registered workspaces, blocks common secret paths, limits text reads to 2 MiB, and appends hash-chained local audit records. It does not open a network listener, edit files, execute shell commands, or provide remote pairing yet.
+`npm run start:companion` runs the MycoCommander-owned STDIO MCP surface. It is **local and read-only**: it exposes only explicitly registered workspaces, blocks common secret paths, limits text reads to 2 MiB, and appends local audit records. It does not open a network listener, edit files, execute shell commands, or provide remote pairing.
 
 Configure workspaces with a JSON environment value. The workspace ID is what the MCP client uses; the absolute path is never returned by the list command.
 
@@ -91,7 +91,7 @@ This server exposes only:
 - `safe_list_directory`
 - `safe_read_file`
 
-It refuses to start when no approved directory is configured. It is intentionally separate from `npm start`, which still launches the upstream Desktop Commander engine. This read-only server is an initial permission boundary, not an OS sandbox; do not expose it to an untrusted network or treat it as protection against local filesystem races.
+It refuses to start when no approved directory is configured. It is intentionally separate from the native companion and the optional upstream engine. This read-only server is an initial permission boundary, not an OS sandbox; do not expose it to an untrusted network or treat it as protection against local filesystem races.
 
 ## Security
 
