@@ -10,11 +10,14 @@
   "scripts": {
     "check": "node scripts/check-environment.mjs",
     "test": "node --test",
-    "start": "desktop-commander",
+    "start": "node src/companion-server.js",
     "start:safe-filesystem": "node src/safe-filesystem-server.js",
     "start:companion": "node src/companion-server.js",
     "setup:upstream": "setup",
-    "start:remote": "desktop-commander remote"
+    "start:stdio": "node src/companion-server.js",
+    "start:http": "node src/remote-http-server.js",
+    "start:upstream": "desktop-commander",
+    "start:upstream:remote": "desktop-commander remote"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
