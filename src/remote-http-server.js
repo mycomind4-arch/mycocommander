@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { isAuthorized } from "./security/bearer-auth.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { AuditLog } from "./audit/audit-log.js";
@@ -32,14 +32,6 @@ const allowedHosts = (process.env.MYCO_REMOTE_ALLOWED_HOSTS ?? `127.0.0.1:${PORT
   .map((value) => value.trim().toLowerCase())
   .filter(Boolean);
 
-export function isAuthorized(header, expectedToken = TOKEN) {
-  if (typeof header !== "string" || !header.startsWith("Bearer ")) return false;
-  const supplied = header.slice(7);
-  if (!supplied || !expectedToken) return false;
-  const suppliedHash = createHash("sha256").update(supplied).digest();
-  const expectedHash = createHash("sha256").update(expectedToken).digest();
-  return timingSafeEqual(suppliedHash, expectedHash);
-}
 
 async function readJsonBody(request) {
   const chunks = [];
