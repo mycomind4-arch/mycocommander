@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isAuthorized } from "../src/remote-http-server.js";
+import { isAuthorized } from "../src/security/bearer-auth.js";
 
 test("bearer authorization accepts the exact configured token", () => {
-  assert.equal(isAuthorized("Bearer " + "a".repeat(40), "a".repeat(40)), true);
+  const token = "a".repeat(40);
+  assert.equal(isAuthorized("Bearer " + token, token), true);
 });
 
 test("bearer authorization rejects missing, malformed, and incorrect tokens", () => {
