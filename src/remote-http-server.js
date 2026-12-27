@@ -87,8 +87,13 @@ const httpServer = createServer(async (request, response) => {
       allowedHosts,
       allowedOrigins: [],
     });
-    await server.connect(transport);
-    await transport.handleRequest(request, response, body);
+    try {
+      await server.connect(transport);
+      await transport.handleRequest(request, response, body);
+    } finally {
+      await transport.close();
+      await server.close();
+    }
   } catch (error) {
     if (!response.headersSent) {
       const status = Number.isInteger(error?.statusCode) ? error.statusCode : 400;
