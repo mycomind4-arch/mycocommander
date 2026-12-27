@@ -6,7 +6,7 @@ MycoCommander is the foundation for a Desktop Commander-style tool that will con
 
 ## Current implementation
 
-This first milestone bootstraps the project around the MIT-licensed upstream Desktop Commander MCP engine instead of reimplementing its mature local tools.
+The primary implementation is the MycoCommander-owned, permission-scoped companion. The upstream Desktop Commander package remains an optional legacy integration and is not used by the native companion or HTTP bridge.
 
 The upstream engine currently provides:
 - Terminal commands and long-running process sessions
@@ -32,41 +32,36 @@ npm install
 npm run check
 ```
 
-## Run the local MCP server
+## Run the MycoCommander-owned local MCP server
 
 ```bash
+export MYCO_WORKSPACES='[{"id":"projects","label":"Projects","path":"/Users/you/Projects"}]'
 npm start
 ```
 
-This starts the upstream Desktop Commander MCP server over standard input/output (stdio). Connect a compatible local MCP client to the command `npm start` from this repository.
+The default command starts the MycoCommander-owned, read-only STDIO companion. It does **not** launch Desktop Commander. The available tools are `myco_list_workspaces`, `myco_list_workspace_directory`, and `myco_read_workspace_text`.
 
-For the upstream Claude Desktop setup helper, run:
+For a local MCP client that needs Streamable HTTP instead of STDIO, use the authenticated loopback server described below. The upstream Desktop Commander engine remains optional and is available only through the explicitly named `npm run start:upstream` command. Its remote service is available only through `npm run start:upstream:remote`; neither is part of the MycoCommander-owned connection.
 
-```bash
-npm run setup:upstream
-```
+## MycoCommander-owned HTTP MCP bridge (read-only)
 
-That helper configures Claude Desktop, not ChatGPT. ChatGPT's remote MCP connection and MycoMind integration are separate milestones and are not claimed to work yet.
-
-## Connect your Mac to ChatGPT (remote mode)
-
-MycoCommander includes the upstream Desktop Commander Remote Device launcher. This is the fastest available route to a working ChatGPT-to-Mac connection while we build a MycoCommander-owned remote service.
-
-After installing dependencies on the Mac, start the authenticated remote device with:
+The native HTTP bridge exposes the same read-only workspace tools over MCP Streamable HTTP. It binds to loopback only; it never opens a public listener.
 
 ```bash
-npm run start:remote
+export MYCO_WORKSPACES='[{"id":"projects","label":"Projects","path":"/Users/you/Projects"}]'
+export MYCO_REMOTE_TOKEN="$(openssl rand -hex 32)"
+npm run start:http
 ```
 
-On first launch, the upstream service opens an OAuth device-authorization flow. Confirm the displayed code, sign in, and authorize the computer. Then open [Desktop Commander Remote MCP](https://mcp.desktopcommander.app) and follow its ChatGPT connection instructions. Keep the local remote process running while you want ChatGPT to control the Mac.
+The endpoint is `http://127.0.0.1:4392/mcp`; the health check is `http://127.0.0.1:4392/health`. Every MCP request requires `Authorization: Bearer $MYCO_REMOTE_TOKEN`. Configure `MYCO_REMOTE_ALLOWED_HOSTS` with the exact host header(s) used by your local tunnel if they differ from the loopback defaults.
 
-This gives the remote client the upstream Desktop Commander tools, including file operations, terminal/process sessions, and editing, running locally as the macOS user. It is powerful access: protect the ChatGPT account and remote-device account, review destructive commands, and stop the local process when you do not want remote access.
+To make this reachable remotely, use an outbound-only Cloudflare Tunnel (or another authenticated tunnel) to the loopback endpoint. Do not bind this server to a LAN or public interface. Keep the token out of source control and shell history; production pairing, device-key storage, token rotation/revocation, and a ChatGPT OAuth-compatible authorization flow are still required before this should be treated as a production remote-control connection.
 
-**Important distinction:** this remote route uses the upstream Desktop Commander remote service and account, not a MycoMind-owned bridge. The separate read-only server remains a local test mode. A native MycoCommander ↔ MycoMind connector and independently operated remote transport are still future work.
+**This milestone is intentionally read-only.** It does not expose terminal, arbitrary file writes, keyboard/mouse control, or GUI automation. Those capabilities require a separate local approval system and dedicated end-to-end tests.
 
 ## MycoCommander-owned companion (recommended starting point)
 
-`npm run start:companion` is the first MycoCommander-owned MCP surface. It is **local and read-only**: it exposes only explicitly registered workspaces, blocks common secret paths, limits text reads to 2 MiB, and appends hash-chained local audit records. It does not open a network listener, edit files, execute shell commands, or provide remote pairing yet.
+`npm run start:companion` runs the MycoCommander-owned STDIO MCP surface. It is **local and read-only**: it exposes only explicitly registered workspaces, blocks common secret paths, limits text reads to 2 MiB, and appends local audit records. It does not open a network listener, edit files, execute shell commands, or provide remote pairing.
 
 Configure workspaces with a JSON environment value. The workspace ID is what the MCP client uses; the absolute path is never returned by the list command.
 
@@ -96,7 +91,7 @@ This server exposes only:
 - `safe_list_directory`
 - `safe_read_file`
 
-It refuses to start when no approved directory is configured. It is intentionally separate from `npm start`, which still launches the upstream Desktop Commander engine. This read-only server is an initial permission boundary, not an OS sandbox; do not expose it to an untrusted network or treat it as protection against local filesystem races.
+It refuses to start when no approved directory is configured. It is intentionally separate from the native companion and the optional upstream engine. This read-only server is an initial permission boundary, not an OS sandbox; do not expose it to an untrusted network or treat it as protection against local filesystem races.
 
 ## Security
 
