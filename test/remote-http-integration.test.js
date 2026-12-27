@@ -82,7 +82,7 @@ test("HTTP bridge rejects unauthenticated requests and accepts an authenticated 
 
   const authorized = await fetch(endpoint, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: `Bearer ${token}` },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "1.0.0" } } }),
   });
   assert.equal(authorized.status, 200);
